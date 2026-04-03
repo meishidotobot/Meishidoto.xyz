@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        :root { 
+            --neon: #bc13fe; 
+            --neon-glow: 0 0 15px #bc13fe;
+            --dark: #050505;
+            --glass: rgba(255, 255, 255, 0.05);
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
+        
+        body {
+            background: var(--dark) url('doto.png') no-repeat center center;
+            background-size: cover;
+            height: 100vh; color: white; overflow: hidden;
+        }
+
+        /* --- PANTALLA DE CARGA (INTERMEDIA) --- */
+        #loading-screen {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--dark); z-index: 2000;
+            flex-direction: column; justify-content: center; align-items: center;
+        }
+        .loader-box { width: 60%; height: 4px; background: #222; border-radius: 10px; overflow: hidden; margin-top: 20px; }
+        .loader-bar { width: 0%; height: 100%; background: var(--neon); box-shadow: var(--neon-glow); }
+
+        /* --- ICONO TUERCA --- */
+        .settings-icon {
+            position: absolute; top: 20px; right: 20px;
+            font-size: 28px; cursor: pointer; z-index: 100;
+            transition: transform 0.5s;
+        }
+
+        /* --- CONTENEDORES DE MENÚ --- */
+        .screen { display: none; width: 100%; height: 100%; position: absolute; top: 0; flex-direction: column; justify-content: center; align-items: center; background: rgba(0,0,0,0.6); }
+        .active { display: flex; }
+
+        .selector-box {
+            width: 85%; background: var(--glass); border: 1px solid rgba(255,255,255,0.1);
+            padding: 25px; border-radius: 20px; backdrop-filter: blur(10px); margin: 15px 0;
+            text-align: center; cursor: pointer; transition: 0.3s;
+        }
+        .selector-box:active { border-color: var(--neon); box-shadow: var(--neon-glow); transform: scale(0.95); }
+
+        /* --- DOTO COMIENDO --- */
+        #doto-img { background: url('doto_comiendo.png') no-repeat center center; background-size: cover; width: 100%; height: 100%; position: absolute; z-index: -1; }
+        .chat-bubble { background: rgba(0,0,0,0.85); border-top: 4px solid var(--neon); padding: 20px; width: 90%; position: absolute; bottom: 40px; border-radius: 15px; text-align: center;}
+
+        /* --- BOTONES --- */
+        .btn-uma { background: #111; border: 1px solid var(--neon); color: white; padding: 15px; width: 80%; margin: 10px; border-radius: 10px; }
+        .btn-wa { background: var(--neon); color: white; border: none; padding: 15px; border-radius: 10px; font-weight: bold; width: 100%; margin-top: 15px; }
+
+        /* --- ANIMACIÓN BARRA --- */
+        @keyframes loadingAnim {
+            0% { width: 0%; }
+            100% { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="settings-icon" onclick="toggleInfo()">⚙️</div>
+
+    <div id="loading-screen">
+        <h3 id="loading-text" style="color: var(--neon); letter-spacing: 3px;">ACCEDIENDO...</h3>
+        <div class="loader-box"><div class="loader-bar" id="bar"></div></div>
+    </div>
+
+    <div id="step1" class="screen active">
+        <h1 style="margin-bottom: 30px; text-shadow: var(--neon-glow);">VINCULACIÓN</h1>
+        <div class="selector-box" onclick="irA(2, 'BOT PRINCIPAL')">
+            <h2 style="color:var(--neon)">VAR-01: BOT</h2>
+            <p>Sistema central del Team.</p>
+        </div>
+        <div class="selector-box" onclick="irA(2, 'SUB BOT')">
+            <h2 style="color:var(--neon)">VAR-02: SUB-BOT</h2>
+            <p>Módulos de soporte técnico.</p>
+        </div>
+    </div>
+
+    <div id="step2" class="screen">
+        <h2 style="margin-bottom: 20px;">INTERFAZ UMA</h2>
+        <button class="btn-uma" onclick="irA(3, 'Agnes Tachyon')">Agnes Tachyon</button>
+        <button class="btn-uma" onclick="irA(3, 'Meisho Doto')">Meisho Doto</button>
+        <button class="btn-uma" onclick="irA(3, 'Oguri Cap')">Oguri Cap</button>
+    </div>
+
+    <div id="step3" class="screen">
+        <div id="doto-img"></div>
+        <div class="chat-bubble">
+            <h4 style="color:var(--neon)">Meisho Doto (Almorzando)</h4>
+            <p id="msg-final" style="margin-top:10px; font-style:italic; font-size:14px;"></p>
+            <button class="btn-wa" onclick="enviar()">VINCULAR CÓDIGO</button>
+        </div>
+    </div>
+
+    <script>
+        let botTipo = "";
+        let umaInterfaz = "";
+
+        function irA(paso, valor) {
+            if(paso === 2) botTipo = valor;
+            if(paso === 3) {
+                umaInterfaz = valor;
+                document.getElementById('msg-final').innerHTML = `"¡Ñam! ¡P-perdón! Estaba comiendo... d-dame un segundo. Procesando tu <b>${botTipo}</b> para <b>${umaInterfaz}</b>... ¿Procedemos?"`;
+            }
+
+            // Mostrar Carga
+            const loader = document.getElementById('loading-screen');
+            const bar = document.getElementById('bar');
+            loader.style.display = 'flex';
+            bar.style.animation = 'loadingAnim 1.5s forwards';
+
+            setTimeout(() => {
+                // Ocultar todas y mostrar la siguiente
+                document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+                document.getElementById('step' + paso).classList.add('active');
+                loader.style.display = 'none';
+                bar.style.animation = 'none'; // Reset
+            }, 1500);
+        }
+
+        function toggleInfo() {
+            alert("LABORATORIO VINCULACIÓN\nCreado: 03/04/2026\nDerechos: © Agnes & Doto\nAsistencia: +54 9 11 7363-7804");
+        }
+
+        function enviar() {
+            const cod = "LAB-" + Math.floor(Math.random()*99999);
+            const msg = `SOLICITUD%0A%0A🤖 Variedad: ${botTipo}%0A🐎 Interfaz: ${umaInterfaz}%0A🔐 Código: ${cod}`;
+            window.location.href = `https://wa.me/56975982477?text=${msg}`;
+        }
+    </script>
+</body>
+</html>
